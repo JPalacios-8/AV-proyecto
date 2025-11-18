@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escenario Espacio 360°</title>
+
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+
+  <style>
+    body, html {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: black;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    #backButton {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 10;
+      background: rgba(0,0,0,0.6);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s ease;
+    }
+
+    #backButton:hover {
+      background: rgba(0,0,0,0.85);
+    }
+
+    #loadMsg {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-size: 1.2rem;
+      text-align: center;
+      z-index: 5;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+
+<body>
+  <button id="backButton" onclick="window.location.href='index.html'">← Regresar</button>
+  <div id="loadMsg">Cargando entorno del espacio...</div>
+
+  <a-scene>
+    <a-assets>
+      <video id="video360" src="videos/espacio_360_final.mp4" autoplay loop muted playsinline crossorigin="anonymous"></video>
+      <audio id="audio360" src="audio/espacio.mp3" crossorigin="anonymous"></audio>
+    </a-assets>
+
+    <a-videosphere src="#video360" rotation="0 -90 0" segments-width="128" segments-height="128"></a-videosphere>
+
+    <a-entity camera look-controls position="0 1.6 0"></a-entity>
+    <a-entity sound="src: #audio360; autoplay: true; loop: true; positional: true; distanceModel: inverse"></a-entity>
+  </a-scene>
+
+  <script>
+    const video = document.getElementById('video360');
+    const audio = document.getElementById('audio360');
+    const msg = document.getElementById('loadMsg');
+
+    // Inicia video desde el segundo 10
+    video.addEventListener('loadedmetadata', () => {
+      video.currentTime = 10;
+      video.play();
+      msg.style.display = 'none';
+    });
+
+    // Asegurar reproducción tras interacción
+    document.body.addEventListener('click', () => {
+      video.play().catch(()=>{});
+      audio.play().catch(()=>{});
+    });
+
+    // Mantener loop desde segundo 10
+    video.addEventListener('ended', () => {
+      video.currentTime = 10;
+      video.play();
+    });
+    audio.addEventListener('ended', () => {
+      audio.currentTime = 0;
+      audio.play();
+    });
+  </script>
+</body>
+</html>

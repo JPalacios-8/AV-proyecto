@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Experiencias inmersivas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Experiencias inmersivas en ING. Multimedia</h1>
+    <p class="subtitle">Elige una escena y disfruta la experiencia audiovisual de la carrera</p>
+
+    <!-- Contenedor de tarjetas -->
+    <section class="cards"> 
+
+      <!-- Enlace directo a escena 360° -->
+      <a class="card-link" href="ciudad_3d.html">
+        <div class="card">
+          <video autoplay loop muted playsinline>
+            <source src="videos/ciudad_loop.mp4" type="video/mp4" />
+          </video>
+          <div class="caption">Escenario Video y Fotografía°</div>
+        </div>
+      </a>
+
+      <!-- Escenario Bosque (modal + audio espacial) -->
+      <a class="card-link" href="bosque_3d.html">
+        <div class="card">
+          <video autoplay loop muted playsinline>
+            <source src="videos/bosque_loop.mp4" type="video/mp4" />
+          </video>
+          <div class="caption">Bosque 360°</div>
+        </div>
+      </a>
+
+      <!-- Escenario Espacio (modal + audio espacial) -->
+      <a class="card-link" href="espacio_3d.html">
+        <div class="card">
+          <video autoplay loop muted playsinline>
+            <source src="videos/espacio_loop.mp4" type="video/mp4" />
+          </video>
+          <div class="caption">Espacio 360°</div>
+        </div>
+      </a>
+
+    </section>
+  </main>
+
+  <footer>
+    <p>Laura Sofía Robayo · Sebastián Guzmán · Juanita Palacios</p>
+    <p>Universidad Militar Nueva Granada — Asignatura: Audio y Video · Grupo MUL-C</p>
+  </footer>
+
+  <!-- Modal inmersivo -->
+  <div id="modal" class="modal hidden">
+    <video id="modalVideo" autoplay loop playsinline></video>
+    <button id="closeModal">×</button>
+  </div>
+
+  <script>
+    const cards = document.querySelectorAll('.card');
+    const modal = document.getElementById('modal');
+    const modalVideo = document.getElementById('modalVideo');
+    const closeModal = document.getElementById('closeModal');
+
+    let audioCtx, sourceNode, panner, gainNode, currentAudio;
+
+    function setupAudio(url) {
+      if (audioCtx) {
+        if (currentAudio) currentAudio.pause();
+      } else {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+
+      currentAudio = new Audio(url);
+      currentAudio.loop = true;
+      currentAudio.crossOrigin = "anonymous";
+
+      sourceNode = audioCtx.createMediaElementSource(currentAudio);
+      gainNode = audioCtx.createGain();
+      panner = new PannerNode(audioCtx, {
+        panningModel: "HRTF",
+        distanceModel: "inverse",
+        positionX: 0,
+        positionY: 0,
+        positionZ: -1
+      });
+
+      sourceNode.connect(panner).connect(gainNode).connect(audioCtx.destination);
+      currentAudio.play();
+    }
+
+    // Movimiento espacial del sonido
+    document.addEventListener("mousemove", e => {
+      if (!panner || !audioCtx) return;
+      const x = (e.clientX / window.innerWidth - 0.5) * 4;
+      const y = (e.clientY / window.innerHeight - 0.5) * -2;
+      panner.positionX.setValueAtTime(x, audioCtx.currentTime);
+      panner.positionY.setValueAtTime(y, audioCtx.currentTime);
+    });
+
+    // Abrir modal con video y audio espacial
+    cards.forEach(card => {
+      const videoSrc = card.getAttribute("data-video");
+      const audioSrc = card.getAttribute("data-audio");
+      if (!videoSrc || !audioSrc) return; // ignorar tarjetas sin datos (como la del enlace 360)
+
+      card.addEventListener("click", () => {
+        modalVideo.src = videoSrc;
+        modalVideo.muted = true;
+        modal.classList.remove("hidden");
+
+        document.body.classList.add("blurred");
+
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        audioCtx.resume().then(() => setupAudio(audioSrc));
+      });
+    });
+
+    // Cerrar modal y detener audio
+    closeModal.addEventListener("click", () => {
+      modal.classList.add("hidden");
+      document.body.classList.remove("blurred");
+      modalVideo.pause();
+      modalVideo.src = "";
+      if (currentAudio) currentAudio.pause();
+    });
+  </script>
+</body>
+</html>
