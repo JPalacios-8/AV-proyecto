@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Escenario Espacio 360°</title>
+  <title>Escenario Ciudad 360°</title>
 
+  <!-- Librería A-Frame -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 
   <style>
@@ -51,17 +52,23 @@
 
 <body>
   <button id="backButton" onclick="window.location.href='index.html'">← Regresar</button>
-  <div id="loadMsg">Cargando entorno del espacio...</div>
+  <div id="loadMsg">Cargando entorno 360°...</div>
 
+  <!-- Escena inmersiva -->
   <a-scene>
     <a-assets>
-      <video id="video360" src="videos/espacio_360_final.mp4" autoplay loop muted playsinline crossorigin="anonymous"></video>
-      <audio id="audio360" src="audio/espacio.mp3" crossorigin="anonymous"></audio>
+      <!-- Asegúrate de que el nombre del archivo sea exactamente este -->
+      <video id="video360" src="videos/ciudad_360_ready.mp4" autoplay="true" loop="true" muted playsinline crossorigin="anonymous"></video>
+      <audio id="audio360" src="audio/Croma.mp3" crossorigin="anonymous"></audio>
     </a-assets>
 
-    <a-videosphere src="#video360" rotation="0 -90 0" segments-width="128" segments-height="128"></a-videosphere>
+    <!-- Esfera 360 -->
+    <a-videosphere src="#video360" rotation="0 -90 0"></a-videosphere>
 
+    <!-- Cámara controlable -->
     <a-entity camera look-controls position="0 1.6 0"></a-entity>
+
+    <!-- Sonido ambiental espacial -->
     <a-entity sound="src: #audio360; autoplay: true; loop: true; positional: true; distanceModel: inverse"></a-entity>
   </a-scene>
 
@@ -70,27 +77,18 @@
     const audio = document.getElementById('audio360');
     const msg = document.getElementById('loadMsg');
 
-    // Inicia video desde el segundo 10
-    video.addEventListener('loadedmetadata', () => {
-      video.currentTime = 10;
-      video.play();
-      msg.style.display = 'none';
-    });
-
-    // Asegurar reproducción tras interacción
+    // Asegurar reproducción tras interacción del usuario
     document.body.addEventListener('click', () => {
-      video.play().catch(()=>{});
-      audio.play().catch(()=>{});
+      video.play().then(() => {
+        msg.style.display = 'none';
+      }).catch(err => console.warn('Autoplay bloqueado:', err));
+      
+      audio.play().catch(err => console.warn('Audio bloqueado:', err));
     });
 
-    // Mantener loop desde segundo 10
-    video.addEventListener('ended', () => {
-      video.currentTime = 10;
-      video.play();
-    });
-    audio.addEventListener('ended', () => {
-      audio.currentTime = 0;
-      audio.play();
+    // Ocultar mensaje cuando el video cargue
+    video.addEventListener('playing', () => {
+      msg.style.display = 'none';
     });
   </script>
 </body>

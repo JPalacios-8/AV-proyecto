@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Escenario Bosque 360°</title>
+  <title>Escenario Espacio 360°</title>
 
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 
@@ -51,12 +51,12 @@
 
 <body>
   <button id="backButton" onclick="window.location.href='index.html'">← Regresar</button>
-  <div id="loadMsg">Cargando entorno del bosque...</div>
+  <div id="loadMsg">Cargando entorno del espacio...</div>
 
   <a-scene>
     <a-assets>
-      <video id="video360" src="videos/bosque_360_final.mp4" autoplay loop muted playsinline crossorigin="anonymous"></video>
-      <audio id="audio360" src="audio/bosque.mp3" crossorigin="anonymous"></audio>
+      <video id="video360" src="videos/espacio_360_ready.mp4" autoplay loop muted playsinline crossorigin="anonymous"></video>
+      <audio id="audio360" src="audio/Salon.mp3" crossorigin="anonymous"></audio>
     </a-assets>
 
     <a-videosphere src="#video360" rotation="0 -90 0" segments-width="128" segments-height="128"></a-videosphere>
@@ -70,9 +70,9 @@
     const audio = document.getElementById('audio360');
     const msg = document.getElementById('loadMsg');
 
-    // Inicia video desde el segundo 8
+    // Inicia video desde el segundo 10
     video.addEventListener('loadedmetadata', () => {
-      video.currentTime = 8;
+      video.currentTime = 10;
       video.play();
       msg.style.display = 'none';
     });
@@ -83,9 +83,9 @@
       audio.play().catch(()=>{});
     });
 
-    // Mantener loop desde segundo 8
+    // Mantener loop desde segundo 10
     video.addEventListener('ended', () => {
-      video.currentTime = 8;
+      video.currentTime = 10;
       video.play();
     });
     audio.addEventListener('ended', () => {

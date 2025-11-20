@@ -3,9 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Escenario Ciudad 360°</title>
+  <title>Escenario Bosque 360°</title>
 
-  <!-- Librería A-Frame -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 
   <style>
@@ -52,23 +51,17 @@
 
 <body>
   <button id="backButton" onclick="window.location.href='index.html'">← Regresar</button>
-  <div id="loadMsg">Cargando entorno 360°...</div>
+  <div id="loadMsg">Cargando entorno del bosque...</div>
 
-  <!-- Escena inmersiva -->
   <a-scene>
     <a-assets>
-      <!-- Asegúrate de que el nombre del archivo sea exactamente este -->
-      <video id="video360" src="videos/ciudad_360_final.mp4" autoplay="true" loop="true" muted playsinline crossorigin="anonymous"></video>
-      <audio id="audio360" src="audio/ciudad.mp3" crossorigin="anonymous"></audio>
+      <video id="video360" src="videos/bosque_360_ready.mp4" autoplay loop muted playsinline crossorigin="anonymous"></video>
+      <audio id="audio360" src="audio/Plaza.mp3" crossorigin="anonymous"></audio>
     </a-assets>
 
-    <!-- Esfera 360 -->
-    <a-videosphere src="#video360" rotation="0 -90 0"></a-videosphere>
+    <a-videosphere src="#video360" rotation="0 -90 0" segments-width="128" segments-height="128"></a-videosphere>
 
-    <!-- Cámara controlable -->
     <a-entity camera look-controls position="0 1.6 0"></a-entity>
-
-    <!-- Sonido ambiental espacial -->
     <a-entity sound="src: #audio360; autoplay: true; loop: true; positional: true; distanceModel: inverse"></a-entity>
   </a-scene>
 
@@ -77,18 +70,27 @@
     const audio = document.getElementById('audio360');
     const msg = document.getElementById('loadMsg');
 
-    // Asegurar reproducción tras interacción del usuario
-    document.body.addEventListener('click', () => {
-      video.play().then(() => {
-        msg.style.display = 'none';
-      }).catch(err => console.warn('Autoplay bloqueado:', err));
-      
-      audio.play().catch(err => console.warn('Audio bloqueado:', err));
+    // Inicia video desde el segundo 8
+    video.addEventListener('loadedmetadata', () => {
+      video.currentTime = 8;
+      video.play();
+      msg.style.display = 'none';
     });
 
-    // Ocultar mensaje cuando el video cargue
-    video.addEventListener('playing', () => {
-      msg.style.display = 'none';
+    // Asegurar reproducción tras interacción
+    document.body.addEventListener('click', () => {
+      video.play().catch(()=>{});
+      audio.play().catch(()=>{});
+    });
+
+    // Mantener loop desde segundo 8
+    video.addEventListener('ended', () => {
+      video.currentTime = 8;
+      video.play();
+    });
+    audio.addEventListener('ended', () => {
+      audio.currentTime = 0;
+      audio.play();
     });
   </script>
 </body>
